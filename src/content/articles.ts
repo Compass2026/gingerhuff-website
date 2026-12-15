@@ -1,3 +1,4 @@
+import { loadHero } from './blog-hero';
 import type { BlogPost } from '../types';
 import releasedArticles from '../../data/blog-posts.json';
 import { loadReleasedArticles } from './compass-blog';
@@ -52,4 +53,37 @@ const LEGACY_POSTS: BlogPost[] = [
 }
 ];
 
-export const BLOG_POSTS = loadReleasedArticles(releasedArticles, LEGACY_POSTS);
+// Site-only illustrations for articles published before Compass supported images.
+// Keep the original releases intact. A future image supplied by Compass takes priority.
+const archiveImages = new Map([
+  ['residential-interior-design-edwardsville-room-refresh', {
+    src: '/blog/images/residential-interior-design-edwardsville-room-refresh-d16d710c2097.jpg',
+    alt: 'AI-generated editorial image. A walnut chest and leather chair paired with a blue throw and a pale rug in a sunlit living room.',
+  }],
+  ['choosing-custom-window-treatments-privacy-light-room-use', {
+    src: '/blog/images/choosing-custom-window-treatments-privacy-light-room-use-1d2c3b99810a.jpg',
+    alt: 'AI-generated editorial image. A woven Roman shade filters daylight beside a sage green curtain in a bedroom.',
+  }],
+  ['how-an-interior-designer-saves-you-time-money-and-stress', {
+    src: '/blog/images/how-an-interior-designer-saves-you-time-money-and-stress-0566ffd52aac.jpg',
+    alt: 'AI-generated editorial image. Olive, natural oak and navy cabinet door samples with a brass pull on a stone counter.',
+  }],
+  ['how-to-prep-for-your-first-interior-design-consultationyour-practical-guide-to-a-productive-design-experience-in-edwardsville-il', {
+    src: '/blog/images/how-to-prep-for-your-first-interior-design-consultationyour-practical-guide-to-a-productive-design-experience-in-edwardsville-il-6eeaff9a578f.jpg',
+    alt: 'AI-generated editorial image. A room sketch, fabric swatch, inspiration photos and tape measure arranged for a design consultation.',
+  }],
+  ['small-space-big-style-design-solutions-for-smaller-spaces', {
+    src: '/blog/images/small-space-big-style-design-solutions-for-smaller-spaces-385c9639f35b.jpg',
+    alt: 'AI-generated editorial image. A compact breakfast nook with storage drawers beneath a green bench and a round wall mirror.',
+  }],
+  ['7-quick-and-easy-kitchen-updates-to-make-your-kitchen-sizzle', {
+    src: '/blog/images/7-quick-and-easy-kitchen-updates-to-make-your-kitchen-sizzle-c730c623775a.jpg',
+    alt: 'AI-generated editorial image. A brass faucet and cabinet pulls, blue-green cabinetry and open oak shelving in a kitchen.',
+  }],
+]);
+
+export const BLOG_POSTS = loadReleasedArticles(releasedArticles, LEGACY_POSTS).map(post => {
+  const image = archiveImages.get(post.slug);
+  if (post.heroImage || !image) return post;
+  return { ...post, heroImage: loadHero({ ...image, width: 1920, height: 1080, illustrative: true }) };
+});
