@@ -12,7 +12,8 @@ export type ServicePageId =
   | 'e-design'
   | 'space-planning'
   | 'color-consultation'
-  | 'home-makeovers';
+  | 'home-makeovers'
+  | 'home-staging';
 
 export interface ServicePageContent {
   id: ServicePageId;
@@ -545,14 +546,11 @@ export const SERVICE_PAGES: ServicePageContent[] = [
       eyebrow: 'Selling your home',
       heading: 'Home staging',
       paragraphs: [
-        'Ginger Huff Interiors also stages homes for sale. Staging has a different goal from a makeover: instead of designing around how you live, it presents each room so buyers can picture themselves living there.',
-        'The same skills apply, from deciding what stays and what goes to arranging furniture and adding finishing touches, but every decision is made with buyers, listing photos and showings in mind.',
+        'Preparing a house for the market is a different design brief from refreshing the home you plan to stay in. Ginger Huff Interiors offers staging for homes being sold. Explore our dedicated home staging service below for help deciding which rooms to prioritize before listing.',
       ],
       points: [
-        'Edit each room so its purpose is clear and it feels open.',
-        'Arrange furniture to show off the size, light and best features of each space.',
-        'Keep colors and accessories simple so buyers notice the house, not the decor.',
-        'Start early, so the house is ready before listing photos are taken.',
+        'Use your anticipated photo and showing dates to guide the scope.',
+        'Discuss the existing furnishings and the rooms that matter most.',
       ],
     },
     guidance: {
@@ -573,7 +571,7 @@ export const SERVICE_PAGES: ServicePageContent[] = [
       { q: 'How do I get started?', a: 'Book a complimentary design consultation and share photos of the room as it is now, along with the pieces you hope to keep.' },
     ],
     related: ['space-planning', 'interior-styling-decorating', 'color-consultation'],
-    alsoSee: [{ href: '/window-treatments/', label: 'Custom Window Treatments', text: 'New drapery or shades can refresh a room while the furniture stays put.' }],
+    alsoSee: [{ href: '/window-treatments/', label: 'Custom Window Treatments', text: 'New drapery or shades can refresh a room while the furniture stays put.' }, { href: '/home-staging/', label: 'Home Staging for Sellers', text: 'Preparing to list rather than stay? Explore staging for listing photos and showings.' }],
     citation: {
       text: 'The U.S. Environmental Protection Agency lists donating usable items as one way to reduce waste.',
       source: 'U.S. EPA, What You Can Do: Reducing and Reusing Basics',
@@ -582,8 +580,119 @@ export const SERVICE_PAGES: ServicePageContent[] = [
     inquiryService: 'Home Interiors',
     crm: {
       serviceId: 'c8d45a19-73f6-5399-9b03-29dcf9fa0676', primaryKeywordId: 'f029d78c-ef5d-47e1-8c26-e8b40ff3cba2', primaryKeyword: 'home makeover edwardsville il',
-      supportingKeywords: ['home makeover', 'room redesign', 'room redesign edwardsville il', 'home staging'],
+      supportingKeywords: ['home makeover', 'room redesign', 'room redesign edwardsville il'],
     },
+  },
+  {
+    id: "home-staging",
+    name: "Home Staging for Sellers",
+    summary: "Prepare your occupied home for listing photos and showings with a room-by-room staging plan.",
+    metaTitle: "Home Staging for Sellers in Edwardsville, IL",
+    description: "Preparing to sell in Edwardsville or the St. Louis metro? Plan home staging around your furnishings, listing photos and showings with Ginger Huff Interiors.",
+    eyebrow: "Residential · Home Staging",
+    h1: "Home Staging for Sellers in Edwardsville",
+    intro: [
+      "When you are getting a house ready to sell, the challenge is not creating a room from scratch. It is making the home that already exists easier for someone new to understand. A favorite oversized chair, a desk in the dining room or a busy entry can make sense in everyday life but distract from what the house offers a buyer.",
+      "Ginger Huff Interiors offers home staging for sellers in Edwardsville and the St. Louis metro. We bring our residential design experience with layout, color and furnishings to the decisions that come before listing photos and showings. Start by telling Ginger which rooms are involved and when you hope to list."
+    ],
+    image: {
+      src: "/images/modern_living_room_1780882249127.webp",
+      width: 1376,
+      height: 768,
+      alt: "Living room with a cream sectional, upholstered ottoman and stone fireplace wall"
+    },
+    audience: {
+      heading: "When staging makes sense",
+      items: [
+        "Your home is occupied and you want a practical way to prepare it without replacing every piece.",
+        "Your listing date is approaching and you need help deciding what will make the most visible difference.",
+        "A room has become a catch-all and its intended use is difficult to see.",
+        "You have furnishings and accessories to work with but need a more cohesive look for photos and visits."
+      ]
+    },
+    problems: {
+      heading: "Questions a seller needs answered",
+      items: [
+        "Which spaces should we prepare first if we have limited time?",
+        "What should go into storage now, and what should stay available until we move?",
+        "How can we make each room's purpose apparent without making it feel empty?",
+        "What should we decide before listing photography, rather than changing it afterward?"
+      ]
+    },
+    help: {
+      heading: "A staging consultation focused on your sale",
+      intro: "Bring your target listing timeline, photos of the rooms and your plans for the furniture. Ginger can help you work through:",
+      items: [
+        "Priorities for the rooms that visitors will see and the photographer will capture.",
+        "Whether existing pieces work together and how their placement can make the available floor area easier to understand.",
+        "Where color, textiles or accessories may help adjoining spaces read as a whole.",
+        "A sequence for editing and arranging the rooms so that the household can still use them before the move."
+      ],
+      note: "The scope of staging depends on the house, your furnishings and the time available. Ask about your specific project during the consultation."
+    },
+    guidance: {
+      heading: "Four decisions before listing photography",
+      intro: "A useful staging plan sets the order of work, not just the look of the final room.",
+      steps: [
+        {
+          title: "Choose the priority rooms",
+          text: "Identify which rooms your listing will feature. Walk the route a visitor might take from the entrance and note anything that obscures windows, doorways or built-in features."
+        },
+        {
+          title: "Set aside a place for everyday belongings",
+          text: "Plan where to keep work supplies, pet items, chargers and toiletries between showings. This is easier to maintain than clearing every surface at the last minute."
+        },
+        {
+          title: "Try a photograph from the doorway",
+          text: "Use a quick phone photo to see whether the room's purpose is immediately clear, the large furniture feels balanced and the view of the room is unobstructed."
+        },
+        {
+          title: "Plan for the days after the photos",
+          text: "Keep an agreed arrangement that the household can restore after daily use. A staging decision should be practical for showing days as well as for the listing images."
+        }
+      ]
+    },
+    faqs: [
+      {
+        q: "Is staging the same as interior decorating?",
+        a: "No. Decorating a home you intend to keep reflects your own lifestyle and taste; staging supports the needs of a seller preparing for someone else's first viewing."
+      },
+      {
+        q: "Can staging work with my existing furniture?",
+        a: "Yes, a useful starting point is deciding which furnishings to retain, rearrange or put away. Ginger can discuss the options appropriate to your house."
+      },
+      {
+        q: "Do all rooms need to be staged?",
+        a: "Not necessarily. Start with your listing priorities and the condition of the existing rooms. The consultation is where you can discuss how much work is appropriate."
+      },
+      {
+        q: "Can I request a staging plan before my listing photos?",
+        a: "Yes. Share your target photo and listing dates at your complimentary design consultation so that Ginger can discuss what is realistic for your situation."
+      },
+      {
+        q: "What does staging cost?",
+        a: "It depends on your property, current furnishings and the services you need. Request a complimentary consultation to discuss your project before arranging anything."
+      }
+    ],
+    related: [
+      "home-makeovers",
+      "space-planning",
+      "interior-styling-decorating"
+    ],
+    alsoSee: [
+      {
+        href: "/color-consultation/",
+        label: "Color Consultation",
+        text: "Talk through the existing finishes if you are considering a change before listing."
+      }
+    ],
+    inquiryService: "Home Interiors",
+    crm: {
+      serviceId: "c8d45a19-73f6-5399-9b03-29dcf9fa0676",
+      primaryKeywordId: "a28bcee3-b2c8-4b54-8b55-61a30ac51fba",
+      primaryKeyword: "home staging",
+      supportingKeywords: []
+    }
   },
 ];
 
