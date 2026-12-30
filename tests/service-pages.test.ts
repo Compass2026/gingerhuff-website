@@ -38,7 +38,11 @@ test('service pages use the existing inquiry flow and link only to real routes',
   for (const page of SERVICE_PAGES) {
     assert.ok(INQUIRY_SERVICES.includes(page.inquiryService), `${page.id} inquiry option`);
     const html = decode(render(`/${page.id}/`));
-    assert.ok(html.includes(`href="/contact/?service=${encodeURIComponent(page.inquiryService)}"`));
+    const expectedInquiry = `/contact/?service=${encodeURIComponent(page.inquiryService)}${page.id==='home-staging' ? '&via=home-staging' : ''}`;
+    assert.ok(html.includes(`href="${expectedInquiry}"`));
+    const expectedLinkCount=html.split(`href="${expectedInquiry}"`).length-1;
+    assert.equal(expectedLinkCount,2,`${page.id} both service CTAs retain exact inquiry destination`);
+    assert.equal((html.match(/&via=home-staging/g) ?? []).length,page.id==='home-staging'?2:0,`${page.id} fixed marker scope`);
     assert.ok(page.related.length >= 3 && !page.related.includes(page.id));
     for (const related of page.related) assert.ok(html.includes(`href="/${related}/"`), `${page.id} links ${related}`);
     for (const [, href] of html.matchAll(/<a\b[^>]*href="(\/[^"?#]*)/g)) assert.ok(routes.has(href), `${page.id} links to unknown route ${href}`);

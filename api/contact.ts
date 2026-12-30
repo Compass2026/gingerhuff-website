@@ -25,12 +25,17 @@ return async function handler(req: Request, res: ServerResponse) {
  const data:Record<string,string>={};
  for(const [key,max] of Object.entries(fields)) { const value=body[key]; if(typeof value!=='string' || value.length>max || (key!=='phone'&&!value.trim())) return reply(400,{error:'Please complete all required fields within the allowed length.'}); data[key]=value.trim(); }
  if(!emailPattern.test(data.email) || /[\r\n]/.test(data.email+data.name)) return reply(400,{error:'Please enter a valid name and email address.'});
+ // Accept only the fixed staging marker from the already allowed site origin.
+ // This is a bounded CTA attribution hint, not authentication or authorization;
+ // no arbitrary URL is accepted, and invalid metadata never blocks an inquiry.
+ const landingVia=body.landingVia==='home-staging' ? 'home-staging' : undefined;
+ const attribution=landingVia ? {landingVia} : {};
  const startedAt=Number(body.startedAt);
  if(!Number.isFinite(startedAt) || Date.now()-startedAt<2000 || Date.now()-startedAt>86400000) return reply(400,{error:'Please take a moment to review the form, or refresh the page if it has been open for a day.'});
  // The browser keeps one submission id per inquiry across retries. A page
  // loaded before this change sends none: the content decides it instead.
  if(body.submissionId!==undefined && (typeof body.submissionId!=='string' || !submissionPattern.test(body.submissionId))) return reply(400,{error:'Please refresh the page and try again.'});
- const submissionId=typeof body.submissionId==='string'?body.submissionId:'web-'+createHash('sha256').update(JSON.stringify({data,startedAt})).digest('hex').slice(0,40);
+ const submissionId=typeof body.submissionId==='string'?body.submissionId:'web-'+createHash('sha256').update(JSON.stringify({data,startedAt,...attribution})).digest('hex').slice(0,40);
  // Best-effort per-instance burst protection. Provider/firewall limits should also be enabled.
  const ip=String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0];
  const key=createHash('sha256').update(ip).digest('hex'); const now=Date.now();
@@ -51,8 +56,8 @@ return async function handler(req: Request, res: ServerResponse) {
   const site = String(req.headers.origin || '');
   try {
    await acceptInquiry(store, {
-    version: 1, id: submissionId, fingerprint: digest({source: crm.source, data}), submittedAt: new Date().toISOString(),
-    source: crm.source, intakeUrl: crm.url, pageUrl: /^https:\/\//.test(site) ? `${site}/contact/` : null, data, from, to,
+    version: 1, id: submissionId, fingerprint: digest({source: crm.source, data,...attribution}), submittedAt: new Date().toISOString(),
+    source: crm.source, intakeUrl: crm.url, pageUrl: landingVia ? 'https://www.gingerhuffinteriors.com/home-staging/' : /^https:\/\//.test(site) ? `${site}/contact/` : null, data, from, to,
    });
   } catch (error) {
    if (error instanceof SubmissionConflict) return reply(409, {error:'Please refresh the page before submitting a different inquiry.'});
@@ -69,7 +74,7 @@ return async function handler(req: Request, res: ServerResponse) {
  }
  // No CRM configured: preserve the existing email-only website behavior.
  const text=[`New website inquiry from ${data.name}`,`Email: ${data.email}`,`Phone: ${data.phone || 'Not provided'}`,`Location: ${data.location}`,`Service: ${data.serviceType}`,`Budget: ${data.investment}`,'',data.details,'',`Reference: ${submissionId}`].join('\n');
- const idempotency=digest({from,to,submissionId,...data});
+ const idempotency=digest({from,to,submissionId,...data,...attribution});
  try {
   const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json','Idempotency-Key':`ginger-inquiry-${idempotency}`},body:JSON.stringify({from,to:[to],reply_to:data.email,subject:`Website inquiry: ${data.name}`,text}),signal:AbortSignal.timeout(10000)});
   const result=await response.json().catch(()=>({}));

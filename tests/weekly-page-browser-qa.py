@@ -41,7 +41,7 @@ def route_local(context, dist, counter, contact=None):
 def events(page):
     return page.evaluate("(window.dataLayer||[]).map(x=>Array.from(x)).filter(x=>x[0]==='event'&&x[1]==='generate_lead')")
 
-def contact_case(browser):
+def contact_case(browser, tampered=False):
     env={'PATH':os.environ['PATH'],'HOME':os.environ.get('HOME','/tmp'),'NODE_ENV':'test'}
     proc=subprocess.Popen(['node','--import','tsx','tests/weekly-page-contact-fixture.ts'],cwd=CANDIDATE,text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,env=env,bufsize=1)
     def invoke(payload):
@@ -52,18 +52,24 @@ def contact_case(browser):
     context=browser.new_context(**SETTINGS); counter={'bytes':0,'requests':0,'blocked':0};route_local(context,CANDIDATE/'dist',counter,contact)
     page=context.new_page()
     try:
-        page.goto(URL+'/home-staging/',wait_until='load');page.locator('#service-hero-cta').click();page.wait_for_url('**/contact/?service=Home%20Interiors');page.wait_for_function("document.querySelector('#input-service')?.value==='Home Interiors'")
+        if tampered:
+            page.goto(URL+'/contact/?service=Home%20Interiors&via=home-staging&via=home-staging',wait_until='load')
+        else:
+            page.goto(URL+'/home-staging/',wait_until='load');page.locator('#service-hero-cta').click();page.wait_for_url('**/contact/?service=Home%20Interiors&via=home-staging')
+        page.wait_for_function("document.querySelector('#input-service')?.value==='Home Interiors'")
         page.locator('#input-name').fill('Offline QA Visitor');page.locator('#input-email').fill('visitor@example.test');page.locator('#input-details').fill('Offline mock-only home staging inquiry');page.wait_for_timeout(2100)
         page.locator('#submit-intake-btn').click();page.locator('[role=alert]').wait_for();assert statuses==[503],statuses;assert events(page)==[];assert page.locator('#input-details').input_value()=='Offline mock-only home staging inquiry'
         before=invoke({'command':'summary'});assert before['providerCalls']==0 and before['crmCount']==0,before
         invoke({'command':'allow-storage'});page.locator('#submit-intake-btn').click();page.locator('#contact-success-box').wait_for();assert statuses==[503,200],statuses
         assert len(bodies)==2 and bodies[0]['submissionId']==bodies[1]['submissionId'];assert bodies[1]['serviceType']=='Home Interiors';assert len(events(page))==1,events(page)
-        assert events(page)[0][2]=={'form_name':'design_inquiry','method':'website'},events(page)
+        expected_event={'form_name':'design_inquiry','method':'website'} if tampered else {'form_name':'design_inquiry','method':'website','landing_page':'/home-staging/'}
+        assert events(page)[0][2]==expected_event,events(page)
+        assert ('landingVia' not in bodies[1]) if tampered else (bodies[1]['landingVia']=='home-staging')
         replay=invoke({'body':bodies[1]});assert replay['status']==200
         after=invoke({'command':'summary'});assert after['emailCount']==after['crmCount']==1 and after['providerCalls']==2 and after['pending']==0,after
-        # This observation intentionally does NOT certify landing attribution.
-        # CRM currently records contact URL, not originating /home-staging/.
-        return {'statuses':statuses,'retry_same_id':True,'store_failure_provider_calls':before['providerCalls'],'mock_receipts':after,'generic_analytics_event':events(page),'landing_attribution_verified':any('/home-staging/' in str(x['page_url']) for x in after['crm']),'blocked_external_requests':counter['blocked']}
+        expected_path='/contact/' if tampered else '/home-staging/'
+        assert after['crm'][0]['page_url']==URL+expected_path,after
+        return {'statuses':statuses,'retry_same_id':True,'store_failure_provider_calls':before['providerCalls'],'mock_receipts':after,'analytics_event':events(page),'landing_attribution_verified':not tampered,'tampered_marker_ignored':tampered,'blocked_external_requests':counter['blocked']}
     finally:
         context.close();proc.stdin.close();proc.wait(timeout=10)
 
@@ -86,7 +92,7 @@ with sync_playwright() as p:
     args=['--no-sandbox','--disable-background-networking','--disable-quic','--host-resolver-rules=MAP * ~NOTFOUND','--proxy-server=http://127.0.0.1:1','--proxy-bypass-list=<-loopback>']
     browser=p.chromium.launch(executable_path=os.environ.get('QA_CHROMIUM','/usr/bin/chromium'),headless=True,args=args)
     try:
-        receipt=contact_case(browser);print(json.dumps({'receipt':receipt}),flush=True)
+        receipt=contact_case(browser);tampered=contact_case(browser,tampered=True);print(json.dumps({'receipt':receipt,'tampered':tampered}),flush=True)
         groups={'base_parent':(BASE,'/home-makeovers/'),'candidate_parent':(CANDIDATE,'/home-makeovers/'),'base_contact':(BASE,'/contact/'),'candidate_contact':(CANDIDATE,'/contact/'),'candidate_new':(CANDIDATE,'/home-staging/')}
         samples={k:[] for k in groups}
         for i in range(RUNS):
