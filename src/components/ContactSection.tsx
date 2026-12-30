@@ -69,13 +69,18 @@ export default function ContactSection() {
     if (loading) return;
     setLoading(true); setError('');
     try {
-      const submissionId = submissionIdFor(JSON.stringify(formData));
-      const response = await fetch('/api/contact/', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({...formData, startedAt, submissionId}), signal: AbortSignal.timeout(30000) });
+      // One known CTA marker on the contact page. Unknown/duplicate values
+      // are ignored; do not collect arbitrary URLs, referrers or query values.
+      const via = new URLSearchParams(window.location.search).getAll('via');
+      const landingVia = (window.location.pathname === '/contact/' || window.location.pathname === '/contact') && via.length === 1 && via[0] === 'home-staging' ? 'home-staging' : undefined;
+      const inquiry = {...formData, ...(landingVia ? {landingVia} : {})};
+      const submissionId = submissionIdFor(JSON.stringify(inquiry));
+      const response = await fetch('/api/contact/', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({...inquiry, startedAt, submissionId}), signal: AbortSignal.timeout(30000) });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(result.error || 'Your inquiry could not be sent. Please try again or contact us directly.');
       submission.current = null;
       setSubmitted(true);
-      trackInquiry();
+      trackInquiry(landingVia);
     } catch (error) { setError(error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'We could not confirm delivery. Please try again or email ghi@gingerhuffinteriors.com.'); }
     finally { setLoading(false); }
   };

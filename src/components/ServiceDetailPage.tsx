@@ -3,7 +3,7 @@ import { getServicePage, servicePagePath, type ServicePageContent } from '../con
 import { PAGE_PATHS } from '../routing';
 import { imageSrcSet } from '../images';
 
-const contactHref = (page: ServicePageContent) => `${PAGE_PATHS.contact}?service=${encodeURIComponent(page.inquiryService)}`;
+const contactHref = (page: ServicePageContent) => `${PAGE_PATHS.contact}?service=${encodeURIComponent(page.inquiryService)}${page.id === 'home-staging' ? '&via=home-staging' : ''}`;
 
 export default function ServiceDetailPage({ page }: { page: ServicePageContent }) {
   const related = page.related.map(getServicePage).filter((item): item is ServicePageContent => Boolean(item));

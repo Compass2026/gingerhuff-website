@@ -34,8 +34,8 @@ export function initializeAnalytics() {
 }
 
 // Called only after the inquiry API confirms acceptance. Never pass form fields.
-export function trackInquiry() {
+export function trackInquiry(landingVia?: 'home-staging') {
   try {
-    window.gtag?.('event', 'generate_lead', { form_name: 'design_inquiry', method: 'website' });
+    window.gtag?.('event', 'generate_lead', { form_name: 'design_inquiry', method: 'website', ...(landingVia === 'home-staging' ? {landing_page: '/home-staging/'} : {}) });
   } catch { /* Analytics must never affect the inquiry success state. */ }
 }
