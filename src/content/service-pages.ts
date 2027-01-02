@@ -59,13 +59,13 @@ export const SERVICE_PAGES: ServicePageContent[] = [
     id: 'kitchen-bath-design',
     name: 'Kitchen & Bath Design',
     summary: 'Design guidance for kitchen and bathroom remodels and new builds.',
-    metaTitle: 'Kitchen and Bath Design in Edwardsville, IL',
-    description: 'Plan a kitchen or bathroom remodel with Ginger Huff Interiors. Design guidance on layout, finishes, fixtures and lighting for Edwardsville and St. Louis metro homes.',
+    metaTitle: 'Kitchen & Bathroom Designer in Edwardsville, IL',
+    description: 'Planning a bathroom or kitchen remodel in Edwardsville, IL? Get design guidance on layout, finishes, fixtures and lighting. Book a complimentary consultation.',
     eyebrow: 'Residential · Kitchen & Bath',
-    h1: 'Kitchen and Bath Design in Edwardsville',
+    h1: 'Kitchen and Bathroom Remodel Design in Edwardsville, IL',
     intro: [
-      'Kitchens and bathrooms ask more of a design than almost any other room. They have to work hard every day, they involve the most permanent selections in a home, and changing your mind after the tile is set is expensive.',
-      'Ginger Huff Interiors helps homeowners across Edwardsville and the St. Louis metro think through kitchen and bathroom remodels and new construction from the design side, so the room you live with matches the way you actually cook, get ready and gather.',
+      'Ginger Huff Interiors is a family-owned design studio that helps Edwardsville homeowners plan kitchen and bathroom remodels: how the room should work, and how the cabinetry, counters, tile, fixtures, lighting and color come together.',
+      'These are some of the most permanent selections in a home, and changing your mind after the tile is set is expensive. Working through the design first, for a remodel or new construction anywhere in the St. Louis metro, helps the finished room match the way you actually cook, get ready and gather.',
     ],
     image: { ...IMAGES.kitchen, alt: 'Kitchen with warm oak cabinetry, a dark stone island and glass pendant lights' },
     audience: {
@@ -107,6 +107,9 @@ export const SERVICE_PAGES: ServicePageContent[] = [
       ],
     },
     faqs: [
+      { q: 'What does a designer do on a bathroom or kitchen remodel?', a: 'A designer helps you decide what the room should be before it is built: the layout, the finishes and fixtures, the lighting and the color, and how they relate to the rest of your home. Your contractor then carries out the construction.' },
+      { q: 'When should I bring in a designer for a remodel?', a: 'As early as you can, ideally before cabinets, tile or fixtures are ordered. Layout and selections affect one another, so they are easier to adjust while the plan is still on paper.' },
+      { q: 'Can I redesign only the bathroom?', a: 'Yes. You can start with one bathroom, one kitchen or both. Tell Ginger which room you want to change first and what is not working in it today.' },
       { q: 'Do you design both kitchens and bathrooms?', a: 'Yes. Kitchen and bath design is one service, and many homeowners plan both rooms together so finishes and fixtures feel related.' },
       { q: 'Can you help with a new build as well as a remodel?', a: 'Yes. Ginger Huff Interiors works on both remodels and new construction across Edwardsville and the St. Louis metro.' },
       { q: 'Do you handle the construction?', a: 'This service is design guidance. Construction and installation are carried out by licensed contractors. Bring your questions about working with your builder or remodeler to the consultation.' },
